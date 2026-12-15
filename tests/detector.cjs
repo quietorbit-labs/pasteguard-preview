@@ -36,7 +36,7 @@ test('mixed unlabeled password in sentence',()=>assert.equal(scan('Use DemoPass1
 test('long mixed token without provider prefix',()=>assert.equal(scan('aB3dE6gH9jK2mN5pQ8sT1vW4yZ7',{detectLikelySecrets:true}).redacted,'[REDACTED]'));
 test('guessing keeps normal prose and placeholders',()=>{const text='Please fix our documentation. YOUR_API_KEY [REDACTED] changeme';assert.equal(scan(text,{detectLikelySecrets:true}).redacted,text);});
 test('guessing is idempotent',()=>{const first=scan('DemoPass12! sk-proj-'+ 'A'.repeat(30),{detectLikelySecrets:true});assert.equal(scan(first.redacted,{detectLikelySecrets:true}).redacted,first.redacted);});
-test('limited hosts and storage permission',()=>{assert.equal(manifest.content_scripts[0].matches.length,3);assert.equal(manifest.permissions.join(','),'storage');});
+test('public preview website coverage and storage permission',()=>{assert.equal(manifest.version,'0.6.1');assert.deepEqual(manifest.content_scripts[0].matches,['http://*/*','https://*/*']);assert.equal(manifest.permissions.join(','),'storage');for(const script of manifest.content_scripts)for(const file of script.js)assert.ok(fs.existsSync(path.join(root,'extension',file)),file);});
 process.stdout.write(passed+' detector/package checks passed.\n');
 
 

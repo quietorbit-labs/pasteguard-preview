@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
-  "name": "PasteGuard \u2014 Local Paste Check",
-  "version": "0.3.0",
-  "description": "Switch local pattern redaction on or off for supported text inputs on ChatGPT, Claude, and Gemini. Test version.",
+  "name": "PasteGuard",
+  "version": "0.6.1",
+  "description": "Local redaction of recognized sensitive patterns in ordinary website text fields. Includes a review workflow for unsupported editors.",
   "permissions": [
     "storage"
   ],
@@ -13,17 +13,43 @@
   "content_scripts": [
     {
       "matches": [
-        "https://chatgpt.com/*",
-        "https://claude.ai/*",
-        "https://gemini.google.com/*"
+        "http://*/*",
+        "https://*/*"
       ],
       "js": [
+        "scope.js",
+        "policy.js",
+        "company-policy.js",
         "detector.js",
         "protection.js",
         "guard.js"
       ],
       "run_at": "document_start",
-      "all_frames": false
+      "all_frames": true,
+      "match_about_blank": true,
+      "match_origin_as_fallback": true
+    },
+    {
+      "all_frames": false,
+      "run_at": "document_idle",
+      "js": [
+        "policy.js",
+        "company-policy.js",
+        "company-bridge.js"
+      ],
+      "matches": [
+        "https://pg.deep-tern-2471.chatgpt.site/*"
+      ]
+    },
+    {
+      "matches": [
+        "https://pasteguard.pages.dev/install-guide.html",
+        "https://pasteguard.pages.dev/install-guide"
+      ],
+      "js": [
+        "verify-install.js"
+      ],
+      "run_at": "document_idle"
     }
   ],
   "content_security_policy": {
@@ -34,6 +60,6 @@
   },
   "host_permissions": [
     "http://127.0.0.1/*"
-  ]
+  ],
+  "options_page": "options.html"
 }
-

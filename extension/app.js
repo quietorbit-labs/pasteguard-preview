@@ -4,10 +4,12 @@ const output=document.getElementById('output');
 const result=document.getElementById('result');
 const area=document.getElementById('output-area');
 const copyStatus=document.getElementById('copy-status');
-const sample='These values are FAKE test data:\n\nAWS_ACCESS_KEY_ID=AKIA0000000000000000\npassword="DemoPassword_4829"\nAuthorization: Bearer FAKE_TOKEN_1234567890123456\nEmail: demo@example.com\nPhone: (312) 555-0123\nCard: 4242 4242 4242 4242';
+const sample='These values are FAKE example data:\n\nAWS_ACCESS_KEY_ID=AKIA0000000000000000\npassword="DemoPassword_4829"\nAuthorization: Bearer FAKE_TOKEN_1234567890123456\nEmail: demo@example.com\nPhone: (312) 555-0123\nCard: 4242 4242 4242 4242';
 const demoToggle=document.getElementById('demo-toggle'),liveStatus=document.getElementById('live-status');
 const likelyToggle=document.getElementById('likely-toggle');
-function scanOptions(){return {detectLikelySecrets:likelyToggle?.checked===true};}
+let companyPolicy=null,customTerms=[],policyReady=!(typeof chrome!=='undefined'&&chrome.storage?.local);
+if(!policyReady){chrome.storage.local.get({policy:PasteGuardPolicy.empty(),companyPolicy:null}).then(state=>{companyPolicy=state.companyPolicy;customTerms=PasteGuardPolicy.normalize(state.policy).terms;policyReady=true;}).catch(()=>{copyStatus.textContent='Private rules could not load. Review settings.';});chrome.storage.onChanged?.addListener((changes,area)=>{if(area==='local'&&changes.companyPolicy){companyPolicy=changes.companyPolicy.newValue;reset();}if(area==='local'&&changes.policy){try{customTerms=PasteGuardPolicy.normalize(changes.policy.newValue).terms;policyReady=true;}catch{customTerms=[];policyReady=false;}reset();}});}
+function scanOptions(){return {detectLikelySecrets:likelyToggle?.checked===true,customTerms:PasteGuardCompany.active(companyPolicy)?.policy.terms||customTerms};}
 function liveNotice(findings){if(liveStatus)liveStatus.textContent='ON — redacted '+findings.length+' detected match'+(findings.length===1?'':'es')+'. Review before sharing.';}
 function applyLive(){if(!demoToggle?.checked)return;try{const s=PasteGuard.scan(input.value,scanOptions());if(s.findings.length){input.value=s.redacted;reset();liveNotice(s.findings);}}catch(error){liveStatus.textContent=error.message;}}
 likelyToggle?.addEventListener('change',()=>{if(demoToggle)applyLive();});
@@ -22,6 +24,7 @@ document.getElementById('clear').addEventListener('click',()=>{input.value='';re
 function check(){
   result.replaceChildren();copyStatus.textContent='';area.hidden=true;
   const h=document.createElement('h2'),p=document.createElement('p');
+  if(!policyReady){h.textContent='Private rules are unavailable.';p.textContent='Wait for rules to load, or review private phrase settings.';result.append(h,p);return {error:'Private rules are unavailable.'};}
   if(!input.value.trim()){h.textContent='Add some text first.';p.textContent='Use the fake example to try a scan.';result.append(h,p);return {findings:[]};}
   let scanned;
   try{scanned=PasteGuard.scan(input.value,scanOptions());}catch(error){h.textContent='Could not check this text.';p.textContent=error.message;result.append(h,p);return {error:error.message};}

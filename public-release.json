@@ -1,0 +1,6 @@
+{
+  "version": "0.6.1",
+  "source": "https://pasteguard.pages.dev/pasteguard.zip",
+  "sha256": "3f4fe8d78401b87678f8580479446d13871f8ff5d8133f33de0e7392c29b6eeb",
+  "note": "Source synchronization of existing public release; no new store release. v0.6.2 candidate remains unapproved and separate."
+}

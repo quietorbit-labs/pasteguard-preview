@@ -1,0 +1,12 @@
+'use strict';
+const byId=id=>document.getElementById(id),policyName=byId('name'),terms=byId('terms'),status=byId('status');
+let savedPolicy=PasteGuardPolicy.empty(),ready=false;
+const say=message=>status.textContent=message;
+function show(p){policyName.value=p.name;terms.value=p.terms.join('\n');}
+function read(){return PasteGuardPolicy.normalize({schema:'pasteguard-policy-v1',name:policyName.value,terms:terms.value.split(/\r?\n/).filter(s=>s.trim())});}
+async function save(policy){await chrome.storage.local.set({policy});savedPolicy=policy;show(policy);say('Saved '+policy.terms.length+' private phrase(s) on this computer.');}
+chrome.storage.local.get({policy:PasteGuardPolicy.empty()}).then(state=>{savedPolicy=PasteGuardPolicy.normalize(state.policy);show(savedPolicy);ready=true;say('Ready. '+savedPolicy.terms.length+' saved phrase(s).');}).catch(()=>say('Could not load policy. Close this page and try again.'));
+byId('save').addEventListener('click',async()=>{if(!ready)return say('Wait for the saved policy to load.');byId('save').disabled=true;try{await save(read());}catch(e){say(e.message);}finally{byId('save').disabled=false;}});
+byId('check').addEventListener('click',()=>{if(!ready)return say('Wait for the saved policy to load.');try{const result=PasteGuard.scan(byId('sample').value,{customTerms:savedPolicy.terms});byId('result').value=result.redacted;byId('test-status').textContent=result.findings.length+' detected match(es). No matches does not mean safe.';}catch(e){byId('test-status').textContent=e.message;}});
+byId('export').addEventListener('click',()=>{if(!ready)return say('Wait for the saved policy to load.');const blob=new Blob([JSON.stringify(savedPolicy,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='pasteguard-policy.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);say('Exported saved policy. It contains private phrases; share carefully.');});
+byId('import').addEventListener('change',async event=>{const file=event.target.files?.[0];if(!file)return;if(!ready){say('Wait for the saved policy to load.');event.target.value='';return;}try{if(file.size>PasteGuardPolicy.MAX_FILE_BYTES)throw new Error('Policy file is too large (16 KB maximum).');const imported=PasteGuardPolicy.parse(await file.text());await save(imported);}catch(e){say('Import failed: '+e.message);}finally{event.target.value='';}});
