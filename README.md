@@ -4,17 +4,17 @@ Hide recognized secrets before sharing debugging text.
 
 ## Try the current preview
 
-[**Open the free browser demo**](https://pasteguard.pages.dev/?utm_source=github&utm_medium=readme&utm_campaign=first_tester#demo). Click **Try a fake example** to see detected values replaced with `[REDACTED]`. No account is required.
+[**Open the free browser demo**](https://pasteguard.pages.dev/?utm_source=github&utm_medium=readme&utm_campaign=first_tester#demo). Click **Try a fake example** to see detected values replaced with `[REDACTED_1]`, `[REDACTED_2]`, etc. Repeated detected values in one scan reuse their label. No account is required.
 
 If you paste logs or configs into AI chats, [tell us whether this helps your workflow](https://github.com/quietorbit-labs/pasteguard-preview/issues/1). One sentence about what worked or blocked you helps improve the preview.
 
-[Install the current v0.6.1 Chrome preview](https://pasteguard.pages.dev/install-guide). Download the ZIP from that guide, then use Chrome's **Load unpacked** setup. The guide also has an optional installation check.
+[Install the current v0.6.3 Chrome preview](https://pasteguard.pages.dev/install-guide). Download the ZIP from that guide, then use Chrome's **Load unpacked** setup. The guide also has an optional installation check.
 
 The demo scans text locally. Website visits are measured in aggregate. PasteGuard can miss secrets, and support varies by editor. Test with fake data and review before sharing.
 
 ## Repository source and optional local AI
 
-The `extension/` source matches the already-public v0.6.1 preview distributed at https://pasteguard.pages.dev/pasteguard.zip. The separately prepared v0.6.2 store candidate is not released or store-approved.
+The `extension/` source matches the already-public v0.6.3 preview distributed at https://pasteguard.pages.dev/pasteguard.zip. The separately prepared v0.6.2 store candidate is not released or store-approved.
 
 **This is a test build, not complete leak protection.** Rules detect selected API keys and labeled credentials. Optional local AI adds context-based names, locations and selected private identifiers after a 300 ms typing pause. Optional guessing handles some unlabeled mixed-character passwords. All switches start OFF.
 
@@ -59,4 +59,8 @@ The AI supports at most 2,000 characters / 512 tokens per scan. Oversize input r
 ## Model
 
 Model and card: https://huggingface.co/onnx-community/bert-small-pii-detection-ONNX (Apache 2.0 according to the card). Revision: 6cb4e77c2b2c7f81e731b88cffa9b7a6fc675a4c. Setup verifies the ONNX weight hash. No remote model Python code is executed. The AI model can miss unlabeled passwords and API keys; rules remain important.
+
+
+
+Numbered labels identify equality within one scan only. Labels already in redacted input reserve their numbers; new detected values get unused labels. Original values are not retained after the scan, so a later insertion cannot be linked back to a previously removed value. No restore map is stored. The v0.6.3 update was tested in browser textareas and a rich editor, but a fresh installed-Chrome check is not confirmed.
 

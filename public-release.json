@@ -1,6 +1,6 @@
 {
-  "version": "0.6.1",
+  "sha256": "76ab30c85d93c30b2acec6ee45e0ebc8dc66e3f9df289816d9bf9be51bcb5a37",
   "source": "https://pasteguard.pages.dev/pasteguard.zip",
-  "sha256": "3f4fe8d78401b87678f8580479446d13871f8ff5d8133f33de0e7392c29b6eeb",
-  "note": "Source synchronization of existing public release; no new store release. v0.6.2 candidate remains unapproved and separate."
+  "note": "Numbered placeholders and matching cursor/rich-editor replacements. Public demo and package downloaded/verified. Installed-Chrome test not confirmed. Separate store candidate remains unreleased.",
+  "version": "0.6.3"
 }

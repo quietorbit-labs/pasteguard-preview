@@ -62,7 +62,7 @@
           // multiple secrets survives. Then apply the pending insertion delta.
           const existing=root.PasteGuard.scan(previous,getScanOptions());
           if(existing.findings.length>100)throw new Error('Too many rich-editor matches. Use the manual checker before pasting.');
-          for(const f of [...existing.findings].reverse())replace(f.start,f.end,'[REDACTED]');
+          for(const f of [...existing.findings].reverse())replace(f.start,f.end,f.replacement);
           previous=richModel(el).text;
           let left=0,right=0;
           while(left<previous.length&&left<text.length&&previous[left]===text[left])left++;
@@ -77,7 +77,7 @@
       const scan=root.PasteGuard.scan(text,getScanOptions());if(!scan.findings.length)return false;
       if(el.isContentEditable&&scan.findings.length>100)throw new Error('Too many rich-editor matches. Use the manual checker before pasting.');
       let adjusted=caret;
-      for(const f of scan.findings){if(caret>=f.end)adjusted+=10-(f.end-f.start);else if(caret>f.start)adjusted+=10-(caret-f.start);}
+      for(const f of scan.findings){if(caret>=f.end)adjusted+=f.replacement.length-(f.end-f.start);else if(caret>f.start)adjusted+=f.replacement.length-(caret-f.start);}
       write(el,scan.redacted,Math.max(0,Math.min(scan.redacted.length,adjusted)),inputType);onRedact(scan.findings);return true;
     }
     function before(event){

@@ -10,7 +10,8 @@ const ask=(request,sender={id:'test',url:'https://chatgpt.com/'})=>new Promise(r
  state.enabled=false;assert.match((await ask({type:'pasteguard-local-ai',text:'fake'})).error,/OFF/);assert.equal(calls,0);
  state.enabled=true;assert.equal((await ask({type:'pasteguard-local-ai',text:'fake'})).redacted,'fake');assert.equal(lastUrl,'http://127.0.0.1:4322/scan');assert.equal(calls,1);
  assert.equal((await ask({type:'pasteguard-local-ai',text:'fake'},{id:'test',url:'https://ordinary.example/'})).redacted,'fake');assert.equal(calls,2);
- const manifest=JSON.parse(fs.readFileSync(path.join(__dirname,'../extension/manifest.json'),'utf8'));assert.equal(manifest.version,'0.6.1');assert.equal(manifest.host_permissions.join(','),'http://127.0.0.1/*');assert.equal(manifest.permissions.join(','),'storage');
+ const manifest=JSON.parse(fs.readFileSync(path.join(__dirname,'../extension/manifest.json'),'utf8'));assert.equal(manifest.version,'0.6.3');assert.equal(manifest.host_permissions.join(','),'http://127.0.0.1/*');assert.equal(manifest.permissions.join(','),'storage');
  console.log('PASS sender validation, supported host, size limit, OFF/no-fetch, fixed local endpoint, manifest');
 })();
+
 

@@ -14,7 +14,7 @@
     ['SSN-like number', 'review', /\b(?!000|666|9\d\d)\d{3}-(?!00)\d{2}-(?!0000)\d{4}\b/g],
     ['Payment card-like number', 'review', /(?<!\d)(?:\d[ -]?){12,18}\d(?!\d)/g, 0, value=>{const digits=value.replace(/\D/g,'');if(digits.length<13||digits.length>19||/^(\d)\1+$/.test(digits))return false;let sum=0;for(let i=digits.length-1,j=0;i>=0;i--,j++){let n=Number(digits[i]);if(j%2){n*=2;if(n>9)n-=9;}sum+=n;}return sum%10===0;}]
   ];
-  const placeholders = /^(?:\[REDACTED\]|<[^>]+>|\$\{[^}]+\}|\*+|your[_-].*|changeme|example|placeholder|undefined|null)$/i;
+  const placeholders = /^(?:\[REDACTED(?:_[1-9]\d*)?\]|<[^>]+>|\$\{[^}]+\}|\*+|your[_-].*|changeme|example|placeholder|undefined|null)$/i;
   function scan(text, {detectLikelySecrets=false,customTerms=[]}={}) {
     if(typeof text !== 'string') throw new TypeError('Text is required.');
     if(text.length > LIMIT) throw new RangeError('Text is too large. Check a smaller section (250,000 characters maximum).');
@@ -45,7 +45,7 @@
         }
         quotedUntil=end;
       }else{
-        if(text.slice(start,start+10)==='[REDACTED]')continue;
+        if(/^\[REDACTED(?:_[1-9]\d*)?\]/.test(text.slice(start)))continue;
         const value=/^[^\s"'`,;<>}\]]+/.exec(text.slice(start));
         if(!value)continue;end=start+value[0].length;
         // Preserve an environment placeholder's closing brace when checking it.
@@ -88,10 +88,22 @@
         candidates.push({type,severity,start,end:start+value.length});
       }
     }
+    // Existing placeholders are output, not fresh private phrases or guesses.
+    const reserved=[];const used=new Set();
+    for(const m of text.matchAll(/\[REDACTED(?:_([1-9]\d*))?\]/g)){
+      reserved.push({start:m.index,end:m.index+m[0].length});
+      if(m[1])used.add(m[1]);
+    }
+    const insidePlaceholder=item=>{
+      let lo=0,hi=reserved.length;
+      while(lo<hi){const mid=(lo+hi)>>1;if(reserved[mid].start<=item.start)lo=mid+1;else hi=mid;}
+      return lo>0&&item.end<=reserved[lo-1].end;
+    };
     candidates.sort((a,b)=>a.start-b.start || b.end-a.end);
     const findings=[];
     let line=1,lineCursor=0;
     for(const item of candidates) {
+      if(insidePlaceholder(item))continue;
       const previous=findings[findings.length-1];
       if(previous&&item.start<previous.end){
         // Union overlaps; dropping an extending match can leave a secret tail.
@@ -100,8 +112,17 @@
       while(lineCursor<item.start){if(text[lineCursor]==='\n')line++;lineCursor++;}
       findings.push({...item,line});
     }
-    const pieces=[];let cursor=0;
-    for(const item of findings){pieces.push(text.slice(cursor,item.start),'[REDACTED]');cursor=item.end;}
+    // Equality is scoped to this scan. No original-value map is retained or returned.
+    const labels=new Map();const pieces=[];let cursor=0,next=1;
+    for(const item of findings){
+      const value=text.slice(item.start,item.end);
+      if(!labels.has(value)){
+        while(used.has(String(next)))next++;
+        labels.set(value,'[REDACTED_'+next+']');used.add(String(next++));
+      }
+      item.replacement=labels.get(value);
+      pieces.push(text.slice(cursor,item.start),item.replacement);cursor=item.end;
+    }
     pieces.push(text.slice(cursor));const redacted=pieces.join('');
     return {findings,redacted};
   }
